@@ -1,32 +1,61 @@
-// Boost X entry validator: reads POSTS.json ({"posts":[...]} per brief),
-// cross-checks POSTS.md play code, writes output/summary.json.
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+// Validator entry Boost X.
+// Membaca POSTS.json, memastikan tepat empat URL @MenungguWd yang unik,
+// lalu mencocokkannya dengan POSTS.md (termasuk play code-nya).
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
-type PostsFile = { posts: string[] };
+const EXPECTED_COUNT = 4;
+const ACCOUNT = "MenungguWd";
+const PLAY_CODE = "makefun-knapsack-dewdrop-bicycle";
 
-const raw = readFileSync(new URL("./POSTS.json", import.meta.url), "utf8");
-const data = JSON.parse(raw) as PostsFile;
-if (Object.keys(data).length !== 1 || !Array.isArray(data.posts)) {
-  throw new Error('POSTS.json must be exactly {"posts":[...]}');
+function fail(message: string): never {
+  throw new Error(message);
 }
 
-const md = readFileSync(new URL("./POSTS.md", import.meta.url), "utf8");
-const codeMatch = md.match(/^Play code: (makefun-\S+)$/m);
-if (!codeMatch) throw new Error("POSTS.md missing exact 'Play code: makefun-...' line");
-const playCode = codeMatch[1];
+const here = (name: string) => new URL(`./${name}`, import.meta.url);
 
-const pattern = /^https:\/\/(?:x|twitter)\.com\/MenungguWd\/status\/(\d{10,})$/;
-const ids: string[] = [];
-for (const url of data.posts) {
-  const match = pattern.exec(url.trim());
-  if (!match) throw new Error(`Invalid post URL: ${url}`);
-  if (ids.includes(match[1])) throw new Error(`Duplicate post: ${url}`);
-  ids.push(match[1]);
-  if (!md.includes(url.trim())) throw new Error(`POSTS.md missing ${url}`);
+const parsed: unknown = JSON.parse(readFileSync(here("POSTS.json"), "utf8"));
+if (
+  typeof parsed !== "object" ||
+  parsed === null ||
+  Object.keys(parsed).join(",") !== "posts" ||
+  !Array.isArray((parsed as { posts: unknown }).posts)
+) {
+  fail('POSTS.json harus berbentuk {"posts":[...]}');
 }
-if (data.posts.length !== 4) throw new Error("Exactly four posts required");
+const posts = (parsed as { posts: unknown[] }).posts;
+if (posts.length !== EXPECTED_COUNT) {
+  fail(`Butuh tepat ${EXPECTED_COUNT} post, ditemukan ${posts.length}`);
+}
 
-mkdirSync(new URL("./output", import.meta.url), { recursive: true });
-const summary = { account: "MenungguWd", playCode, postCount: ids.length, postIds: ids, valid: true };
-writeFileSync(new URL("./output/summary.json", import.meta.url), JSON.stringify(summary, null, 2) + "\n");
-console.log(`OK ${ids.length} posts for @MenungguWd (${playCode})`);
+const markdown = readFileSync(here("POSTS.md"), "utf8");
+if (!markdown.includes(`Play code: ${PLAY_CODE}`)) {
+  fail("POSTS.md tidak memuat play code yang benar");
+}
+
+const urlPattern = new RegExp(
+  `^https://(?:x|twitter)\\.com/${ACCOUNT}/status/(\\d{10,})$`,
+);
+const seenIds = new Set<string>();
+for (const entry of posts) {
+  if (typeof entry !== "string") fail("Setiap post harus string URL");
+  const url = entry.trim();
+  const match = urlPattern.exec(url);
+  if (!match) fail(`URL post tidak valid: ${url}`);
+  if (seenIds.has(match[1])) fail(`Post duplikat: ${url}`);
+  seenIds.add(match[1]);
+  if (!markdown.includes(url)) fail(`POSTS.md kehilangan ${url}`);
+}
+
+const summary = {
+  account: ACCOUNT,
+  playCode: PLAY_CODE,
+  postCount: seenIds.size,
+  postIds: [...seenIds],
+  valid: true,
+};
+mkdirSync(here("output"), { recursive: true });
+writeFileSync(
+  here("output/summary.json"),
+  JSON.stringify(summary, null, 2) + "\n",
+);
+console.log(`Valid: ${seenIds.size} post @${ACCOUNT} (${PLAY_CODE})`);

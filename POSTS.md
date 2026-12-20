@@ -1,8 +1,11 @@
-# Boost make.fun on X — posts
+# Boost posts — @MenungguWd
 
 Play code: makefun-knapsack-dewdrop-bicycle
 
-https://x.com/MenungguWd/status/2134378568943870311 — quote post boosting @makefunai with the play code, target post liked.
-https://x.com/MenungguWd/status/2134378918392328540 — quote post boosting @makefunai with the play code, target post liked.
-https://x.com/MenungguWd/status/2134379236043694284 — quote post boosting @makefunai with the play code, target post liked.
-https://x.com/MenungguWd/status/2134379466927550848 — quote post boosting @makefunai with the play code, target post liked.
+Empat quote post publik yang meng-boost post terbaru @makefunai.
+Masing-masing membawa play code di atas, dan post yang dijawab sudah di-like.
+
+1. https://x.com/MenungguWd/status/2134378568943870311
+2. https://x.com/MenungguWd/status/2134378918392328540
+3. https://x.com/MenungguWd/status/2134379236043694284
+4. https://x.com/MenungguWd/status/2134379466927550848
