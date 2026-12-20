@@ -15,5 +15,6 @@ node --experimental-strip-types main.ts
 
 Validator memeriksa format `POSTS.json`, tepat empat URL unik milik
 @MenungguWd, serta kecocokan URL dan play code di `POSTS.md`, lalu
-menulis ringkasan ke `output/summary.json`. Tanpa panggilan network,
-outputnya deterministik.
+menulis ringkasan ke `$MAKEFUN_OUTPUT_DIR/summary.json` bila variabel itu
+diset (grader make.fun, repo read-only), selain itu ke `output/summary.json`.
+Tanpa panggilan network, outputnya deterministik.

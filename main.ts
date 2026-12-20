@@ -2,6 +2,7 @@
 // Membaca POSTS.json, memastikan tepat empat URL @MenungguWd yang unik,
 // lalu mencocokkannya dengan POSTS.md (termasuk play code-nya).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 const EXPECTED_COUNT = 4;
 const ACCOUNT = "MenungguWd";
@@ -53,9 +54,13 @@ const summary = {
   postIds: [...seenIds],
   valid: true,
 };
-mkdirSync(here("output"), { recursive: true });
+// Grader make.fun: salinan repo read-only, output hanya boleh ditulis
+// ke MAKEFUN_OUTPUT_DIR. Lokal: fallback ./output di samping main.ts.
+const outputDir =
+  process.env.MAKEFUN_OUTPUT_DIR ?? new URL("./output", import.meta.url).pathname;
+mkdirSync(outputDir, { recursive: true });
 writeFileSync(
-  here("output/summary.json"),
+  join(outputDir, "summary.json"),
   JSON.stringify(summary, null, 2) + "\n",
 );
 console.log(`Valid: ${seenIds.size} post @${ACCOUNT} (${PLAY_CODE})`);
